@@ -1,0 +1,11 @@
+# Never commit secrets or local settings
+.dev.vars
+.env
+.claude/
+.wrangler/
+node_modules/
+
+# Working files that the website does not use
+data/met_archive_download/
+data/warnings_history_nov2015_oct2025.csv
+data/*.tsv

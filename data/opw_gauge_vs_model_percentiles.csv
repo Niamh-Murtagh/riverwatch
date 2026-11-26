@@ -1,0 +1,9 @@
+town,opw_gauge,station,opw_period,opw_p95_m3s,model_p95_m3s,opw_p99_m3s,model_p99_m3s,note
+Clonmel,Clonmel,16011,1972-2026,137.058,79.35,196.965,132.03,
+Fermoy,Fermoy Br D/S,18107,2001-2026,146.389,76.62,253.617,133.34,
+Mallow,Mallow Railway Br,18055,2001-2026,115.609,45.54,197.493,77.15,
+Bandon,Curranure,20002,1975-2026,50.044,22.68,80.614,42.40,Just downstream of the town
+Enniscorthy,Scarawalsh,12001,1955-2026,54.029,29.86,94.162,57.61,Upstream; the Enniscorthy gauge has no flow record
+Ennis,Ballycorey,27002,1954-2026,29.768,32.34,40.278,47.75,Upstream; the Ennis Br gauge has no flow record
+Athlone,Athlone,26027,,,145.82,,210.10,No flow percentiles shown by OPW
+Carrick-onShannon,Jamestown,26085,,,66.73,,96.05,No flow percentiles shown by OPW

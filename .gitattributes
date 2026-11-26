@@ -1,0 +1,2 @@
+# Keep the data files byte for byte: the Worker's copy of the history must match.
+*.csv -text

@@ -1,0 +1,27 @@
+name = "riverwatch-chat"
+main = "worker.js"
+compatibility_date = "2026-11-26"
+
+[vars]
+# Claude Opus 5.5 gives the most capable answers. "claude-haiku-5-5" costs far less.
+MODEL = "claude-opus-5-5"
+# The chat is open to anyone with the link, so questions are capped.
+DAILY_LIMIT = "100"
+PER_MINUTE_LIMIT = "6"
+# Websites allowed to use the service: the GitHub Pages address and the local preview.
+ALLOWED_ORIGINS = "https://niamh-murtagh.github.io,http://localhost:8123"
+# The API key is NOT here. Add it with:  npx wrangler secret put ANTHROPIC_API_KEY
+
+[[durable_objects.bindings]]
+name = "LIMIT"
+class_name = "DailyLimit"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DailyLimit"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true

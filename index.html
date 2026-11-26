@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>River Watch: tonight's flood plan</title>
+  <meta name="description" content="River Watch recommends tonight's flood response level and crews for eight towns, and shows its working.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#ask-input">Skip to the chat</a>
+
+  <header class="top">
+    <div class="wrap top-row">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">🌊</span>
+        <div>
+          <h1>River Watch</h1>
+          <p>Flood response advice for eight towns, against the Flood Plan 2026/27</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="button ghost" id="sheet-link" target="_blank" rel="noopener">Open the sheet</a>
+        <button class="button" id="refresh" type="button">↻ Refresh</button>
+      </div>
+    </div>
+    <div class="wrap">
+      <ul class="status" id="status" aria-live="polite"><li>Reading the data…</li></ul>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="banners" aria-live="polite"></div>
+
+    <div class="layout">
+      <section class="plan" aria-labelledby="plan-title">
+        <div class="section-head">
+          <h2 id="plan-title">Tonight's plan</h2>
+          <p class="deadline">Duty Officer decides by <strong>16:00</strong> · barriers up by <strong>18:00</strong></p>
+        </div>
+        <div id="summary" class="summary"></div>
+
+        <h3>Where the crews go</h3>
+        <div id="crews" class="crews"></div>
+        <div id="manager"></div>
+
+        <h3>Every town</h3>
+        <div id="towns" class="towns"></div>
+
+        <div class="record">
+          <button class="button" id="copy" type="button">Copy summary for the decision record</button>
+          <span id="copied" role="status"></span>
+        </div>
+      </section>
+
+      <aside class="chat" id="chat" aria-labelledby="chat-title">
+        <h2 id="chat-title">Ask River Watch</h2>
+        <p class="chat-mode" id="chat-mode"></p>
+        <div id="log" class="log" role="log" aria-live="polite" tabindex="0"></div>
+        <div id="chips" class="chips"></div>
+        <form id="ask" autocomplete="off">
+          <label class="visually-hidden" for="ask-input">Your question</label>
+          <input id="ask-input" type="text" maxlength="500" placeholder="For example: why is Fermoy at this level?" required>
+          <button class="button" id="send" type="submit">Ask</button>
+        </form>
+        <p class="chat-note">Answers can be wrong. Check the working. The Duty Officer decides.</p>
+      </aside>
+    </div>
+
+    <section class="panel" aria-labelledby="study-title">
+      <h2 id="study-title">Which town should be studied first?</h2>
+      <div id="study"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="warn-title">
+      <h2 id="warn-title">Rain warnings</h2>
+      <div id="warnings"></div>
+    </section>
+
+    <section class="panel two" aria-labelledby="limits-title">
+      <div>
+        <h2 id="limits-title">What to keep in mind</h2>
+        <ul>
+          <li>River flows are <strong>modelled</strong> (Open-Meteo). They are not gauge readings, so do not compare a gauge figure with these thresholds.</li>
+          <li>The flow point for Ennis is the least certain of the eight.</li>
+          <li>A forecast can change. Refresh before deciding.</li>
+          <li>Warnings are matched by county, not by town.</li>
+          <li>Water levels are shown for information only. They do not change any level.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Not covered</h2>
+        <p>River Watch cannot answer questions about:</p>
+        <ul>
+          <li>coastal and tidal flooding</li>
+          <li>road closures</li>
+          <li>insurance</li>
+          <li>any individual home or property</li>
+        </ul>
+        <p>Send these to the <strong>council's area office</strong>. In an emergency call <strong>112</strong> or <strong>999</strong>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="ai-notice" role="note">
+        <span aria-hidden="true">⚠️</span>
+        <p><strong>River Watch is an AI chatbot. It only recommends, and it can be wrong.</strong><br>
+        <strong>The Duty Officer makes and records every final decision.</strong> River Watch never sends a crew.</p>
+      </div>
+      <div class="credits">
+        <p>River flow: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a> (flood forecasts from GloFAS), CC BY 4.0.</p>
+        <p>Warnings: Met Éireann (<a href="https://www.met.ie/" target="_blank" rel="noopener">met.ie</a>), shown unaltered.</p>
+        <p>Water levels: Contains Irish Public Sector Information licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence (source <a href="https://waterlevel.ie" target="_blank" rel="noopener">waterlevel.ie</a>, provided by the Office of Public Works).</p>
+        <p>The Flood Plan and team figures used here are fictional.</p>
+      </div>
+    </div>
+  </footer>
+
+  <a class="ask-jump" href="#chat">💬 Ask River Watch</a>
+
+  <noscript><p class="wrap">River Watch needs JavaScript to read the data.</p></noscript>
+
+  <script src="config.js"></script>
+  <script src="warnings.js"></script>
+  <script src="rules.js"></script>
+  <script src="data.js"></script>
+  <script src="answers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
