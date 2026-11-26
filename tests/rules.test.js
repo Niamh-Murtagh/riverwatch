@@ -379,4 +379,12 @@ test("real history: study count matches the independent check", () => {
   assert.deepEqual(result.first, ["Ennis"]);
   assert.equal(result.ranking.find((r) => r.town === "Athlone").highDaysOutsideCount, 37);
   assert.match(result.limits.join(" "), /Athlone has no counted events/);
+  assert.match(result.limits[1], /cannot show which town floods worst.*about the same number.*\(37 to 39\)/);
+});
+
+test("the similar-days wording is dropped if a changed threshold makes the towns differ", () => {
+  const lowered = { ...realLimits, ennis: { p95: "10", p99: "20" } };
+  const limit = Rules.studyRanking(realHistory, lowered).limits[1];
+  assert.match(limit, /cannot show which town floods worst/);
+  assert.doesNotMatch(limit, /about the same/);
 });

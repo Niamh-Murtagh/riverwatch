@@ -584,6 +584,16 @@
     const done = results.filter((r) => r.counted).sort((a, b) => b.events - a.events || a.town.localeCompare(b.town));
     const missing = results.filter((r) => !r.counted);
     const top = done.length ? done.filter((r) => r.events === done[0].events) : [];
+    // Each town is measured against its own threshold, so high-flow days are similar everywhere.
+    // The wording follows the figures, in case a threshold in the sheet is changed.
+    const highDays = done.map((r) => r.days + r.highDaysOutsideCount);
+    const fewest = Math.min(...highDays);
+    const most = Math.max(...highDays);
+    const relative = !done.length ? [] : [
+      most - fewest <= 5
+        ? `It cannot show which town floods worst. Each town is measured against its own threshold, so all have about the same number of high-flow days over the ten saved years (${fewest} to ${most}).`
+        : `It cannot show which town floods worst. Each town is measured against its own threshold: over the ten saved years they have ${fewest} to ${most} days at or above it.`,
+    ];
     return {
       complete: !missing.length,
       ranking: done,
@@ -591,6 +601,7 @@
       first: top.map((r) => r.town), // more than one name means a tie, which the plan does not break
       limits: [
         "This shows which town to study first. It does not show that any town needs a wall.",
+        ...relative,
         "It does not show damage or cost.",
         "It does not show how long each event lasted: one day counts the same as many.",
         "It ignores defences already in place or planned.",
