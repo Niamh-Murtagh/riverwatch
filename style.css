@@ -210,7 +210,7 @@ footer a { color: #a9dcff; }
 .ai-notice { display: flex; gap: 1rem; align-items: center; background: #ffe66b; color: #241c00; border: 4px solid #ffb000; border-radius: var(--radius); padding: 1rem 1.25rem; font-size: 1.2rem; }
 .ai-notice span { font-size: 2.2rem; }
 .ai-notice p { margin: 0; }
-.credits { font-size: .85rem; margin-top: 1rem; }
+.credits { font-size: .85rem; margin-top: 1rem; overflow-wrap: anywhere; }
 
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }

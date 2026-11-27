@@ -128,8 +128,18 @@ provided by the Office of Public Works), subject to the disclaimer on waterlevel
 
 ## Data and attribution
 
-- River flow: [Open-Meteo](https://open-meteo.com/) flood API, CC BY 4.0
-- Warnings: Met Éireann, shown unaltered
+- River flow: [Weather data by Open-Meteo.com](https://open-meteo.com/) (flood API, from GloFAS),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). River Watch calculates its thresholds
+  and counts from this data.
+- Warnings: Copyright Met Éireann. Source www.met.ie. This data is published under a Creative
+  Commons Attribution 4.0 International (CC BY 4.0). https://creativecommons.org/licenses/by/4.0/.
+  Met Éireann does not accept any liability whatsoever for any error or omission in the data,
+  their availability, or for any loss or damage arising from their use. Warnings are shown
+  unaltered.
 - Water levels: Contains Irish Public Sector Information licensed under a Creative Commons
   Attribution 4.0 International (CC BY 4.0) licence (source http://waterlevel.ie, provided by
-  the Office of Public Works). Information only: they never change a level.
+  the Office of Public Works), subject to the
+  [disclaimer on waterlevel.ie](https://waterlevel.ie/disclaimer/). Information only: they never
+  change a level.
+- Map: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), drawn with
+  [Leaflet](https://leafletjs.com/).
