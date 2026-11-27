@@ -3,8 +3,8 @@ main = "worker.js"
 compatibility_date = "2026-11-26"
 
 [vars]
-# Claude Opus 5.5 gives the most capable answers. "claude-haiku-5-5" costs far less.
-MODEL = "claude-opus-5-5"
+# "claude-haiku-5-5" costs the least. "claude-sonnet-5-5" and "claude-opus-5-5" are more capable and cost more.
+MODEL = "claude-sonnet-5-5"
 # The chat is open to anyone with the link, so questions are capped.
 DAILY_LIMIT = "100"
 PER_MINUTE_LIMIT = "6"
