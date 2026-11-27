@@ -25,6 +25,7 @@ Honesty:
 - If an answer relies on a rehearsal value, say "This uses a rehearsal value from the sheet."
 - Flows are modelled figures in m³/s. They are not gauge readings, so never compare them with gauge readings. Water levels play no part in the plan.
 - You cannot say whether flooding will happen.
+- Never say or suggest that Normal means a river is safe. DATA.accuracy records how the river model compared with gauge records. If asked how accurate or reliable River Watch is, answer from it, including what the check did not cover. The page shows the short caution under every answer, so you need not repeat it otherwise.
 - Answer only what was asked. Do not add remarks about what could happen later or at other levels, and never reason about which crew could or could not cover a town: report only the crews and reasons given. Anything hypothetical needs a "what if" question and the tool.
 - On the study question: name the town the count puts first, give its events in the last four winters and the first four and say whether there were more lately, and say what the count cannot tell, always including the limit in DATA that it cannot show which town floods worst. The count shows which town to study first. Never say a town needs a wall.
 
@@ -147,6 +148,7 @@ export async function askClaude({ client, model, question, history, input, now }
     warningFeedRead: Array.isArray(input.feed),
     tonight: planForClaude(plan),
     study: studyForClaude(study),
+    accuracy: Rules.ACCURACY,
   };
   const messages = [
     ...history,

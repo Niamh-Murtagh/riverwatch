@@ -246,15 +246,17 @@
       `${t.peak === null ? "" : `, peak ${flow(t.peak)} m³/s ${t.peakSource}`}` +
       `${t.level === "Barriers" ? `, ${t.crew ? `${t.crew} crew` : "no crew, flag to Area Manager"}` : ""}`));
     if (plan.flags.length) lines.push("", "Notes:", ...plan.flags.map((f) => `- ${f}`));
+    lines.push("", `Caution: ${Rules.ACCURACY.caution}`);
     lines.push("", "Duty Officer decision:", "Reason:", "Name and time:");
     return lines.join("\n");
   }
 
   // ---------- chat ----------
-  function addMessage(role, text, source, tags = []) {
+  function addMessage(role, text, source, tags = [], caution = "") {
     const node = el("div", { class: `msg ${role}` },
       source ? el("span", { class: "source" }, source) : null, text,
-      tags.length ? el("div", {}, tags.map((t) => el("span", { class: "tag" }, t))) : null);
+      tags.length ? el("div", {}, tags.map((t) => el("span", { class: "tag" }, t))) : null,
+      caution ? el("div", { class: "caution" }, `⚠ ${caution}`) : null);
     $("log").append(node);
     // Show the start of a long answer rather than its end.
     $("log").scrollTop = role === "bot" ? node.offsetTop - $("log").offsetTop : $("log").scrollHeight;
@@ -300,7 +302,8 @@
           if (reply.complete === false) tags.push("SOME DATA NOT CHECKED");
           if (reply.rehearsalTowns && reply.rehearsalTowns.length) tags.push(`REHEARSAL VALUES: ${reply.rehearsalTowns.join(", ")}`);
           waiting.remove();
-          addMessage("bot", reply.answer, `AI answer (Claude) · data read ${clock(new Date(reply.asOf))}`, tags);
+          // The caution is added by the page, so it does not depend on the AI's wording.
+          addMessage("bot", reply.answer, `AI answer (Claude) · data read ${clock(new Date(reply.asOf))}`, tags, Rules.ACCURACY.caution);
           history.push({ role: "user", content: question }, { role: "assistant", content: reply.answer.slice(0, 2000) });
           return;
         } catch (error) {
@@ -321,6 +324,10 @@
   }
 
   // ---------- start ----------
+  $("caution").append(el("p", {}, `⚠ ${Rules.ACCURACY.caution} `,
+    el("a", { href: "https://waterlevel.ie", target: "_blank", rel: "noopener" }, "OPW gauges"), " · ",
+    el("a", { href: "https://www.met.ie/warnings", target: "_blank", rel: "noopener" }, "Met Éireann warnings")));
+  $("accuracy").append(items(Rules.ACCURACY.details));
   $("sheet-link").href = config.sheetUrl;
   $("chat-mode").textContent = workerUrl
     ? "Claude explains the results. The rules work out every level and crew."

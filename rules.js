@@ -27,6 +27,18 @@
   const FIRST_WINTER = 2016;
   const LAST_WINTER = 2024;
 
+  // How the river model compared with OPW gauge records (check run 26 November 2026, with
+  // the ten-year thresholds). These are fixed results: they do not change with the sheet.
+  const ACCURACY = {
+    caution: "Normal does not mean a river is safe. In a check against OPW gauge records, 2016/17 to 2024/25, the river model stayed below even Standby for 8 of 47 large river peaks. Check gauge levels and Met Éireann warnings too.",
+    details: [
+      "The check took each gauge's highest flow in each year (October to September), 2016/17 to 2024/25, and the model's highest flow within two days of it.",
+      "For 47 peaks in a gauge's own top 1% of flows (six gauges), the model reached Standby or higher 39 times and Barriers 19 times. It stayed at Normal 8 times.",
+      "One miss: Fermoy, December 2018. The gauge reached 404 m³/s while the model showed 49.70.",
+      "The check used the model's past estimates, not its forecasts, left out rain warnings and did not measure false alarms. Live accuracy is unknown.",
+    ],
+  };
+
   // ---------- small helpers ----------
   // "Carrick-onShannon" and "Carrick-on-Shannon" are the same town.
   const key = (name) => String(name || "").toLowerCase().replace(/[^a-z]/g, "");
@@ -613,7 +625,7 @@
     };
   }
 
-  const api = { LEVELS, CREWS, COUNTY_CODES, key, townName, number, percentile, prepareHistory, todayInIreland, addDays, buildPlan, compare, studyRanking };
+  const api = { ACCURACY, LEVELS, CREWS, COUNTY_CODES, key, townName, number, percentile, prepareHistory, todayInIreland, addDays, buildPlan, compare, studyRanking };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.RiverwatchRules = api;
 })(typeof window !== "undefined" ? window : globalThis);

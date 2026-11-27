@@ -72,6 +72,12 @@ ul { margin: 0 0 .6rem; padding-left: 1.2rem; }
 .section-head { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; align-items: baseline; }
 .deadline { color: var(--soft); }
 
+/* accuracy caution */
+.caution-box { background: #ffe8cc; border: 2px solid #c65f00; border-left-width: 8px; border-radius: 10px; color: #5a2a00; padding: .65rem .9rem; margin-bottom: .8rem; font-weight: 700; }
+.caution-box p { margin: 0; }
+.caution-box a { color: #5a2a00; }
+.msg .caution { margin-top: .5rem; padding: .35rem .6rem; border-radius: 8px; background: #ffe8cc; color: #5a2a00; font-size: .85rem; font-weight: 700; white-space: normal; }
+
 /* summary tiles */
 .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px; }
 .tile { border-radius: var(--radius); padding: .8rem 1rem; border: 2px solid transparent; }

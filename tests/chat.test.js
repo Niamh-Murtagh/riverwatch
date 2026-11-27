@@ -95,6 +95,8 @@ test("Claude is given the worked-out plan, the study and the rules to follow", a
   assert.match(message, /"studyFirst":\["/);
   assert.match(message, /cannot show which town floods worst/);
   assert.match(sent.system, /floods worst/);
+  assert.match(message, /Normal does not mean a river is safe/);
+  assert.match(sent.system, /Normal means a river is safe/);
   assert.match(message, /QUESTION: What is tonight's plan\?/);
 });
 

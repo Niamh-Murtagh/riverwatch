@@ -2,6 +2,7 @@
 // connected or fails. It answers a fixed set of questions and says so when it cannot.
 // Works in the browser (window.RiverwatchAnswers) and in Node (require).
 (function (root) {
+  const Rules = typeof module !== "undefined" && module.exports ? require("./rules.js") : root.RiverwatchRules;
   const OUT_OF_SCOPE =
     "River Watch can't answer that. Coastal and tidal flooding, road closures, insurance and anything about an individual home or property are outside the Flood Plan.\nPlease contact the council's area office. If anyone is in immediate danger, call 112 or 999.";
   const CANNOT =
@@ -127,13 +128,18 @@
     const q = String(question || "").trim();
     const named = townsIn(q);
     const { plan, study } = context;
-    const reply = (kind, text) => ({ kind, text });
+    // Answers about levels always carry the accuracy caution.
+    const about = ["plan", "town", "crews", "what-if", "limit", "warnings"];
+    const reply = (kind, text) => ({ kind, text: about.includes(kind) ? `${text}\n\nCaution: ${Rules.ACCURACY.caution}` : text });
 
     if (/\b(house|home|property|flat|apartment|basement|garden|farm|premises)\b|insur|\broads?\b|traffic|coast|\btid(e|es|al)\b|\bsea\b/i.test(q)) {
       return reply("out-of-scope", OUT_OF_SCOPE);
     }
     if (/\bwhat(\s+would\s+happen)?\s+if\b|\bsuppose\b|^\s*if\b|\bwhat happens (if|when)\b/i.test(q)) {
       return reply("what-if", whatIfAnswer(q, named, context));
+    }
+    if (/accura|reliab|\btrust|how (do|can|would) (we|you|i) know|(is|are) (it|this|these|you) (right|correct)|mean(s)? safe/i.test(q)) {
+      return reply("accuracy", `${Rules.ACCURACY.caution}\n\n${bullet(Rules.ACCURACY.details)}`);
     }
     if (/\bstud(y|ies|ied)\b|\bwall\b|defen[cs]e|first in line|high.?flow events?|most events/i.test(q)) {
       return reply("study", studyAnswer(study));

@@ -61,6 +61,8 @@ spend limit in the Claude Console. **The API key never goes in this repository.*
 
 ## Limits
 
+- **Normal does not mean a river is safe.** Against OPW gauge records, 2016/17 to 2024/25, the model
+  stayed below even Standby for 8 of 47 large river peaks (past estimates, not forecasts).
 - Flows are **modelled** (Open-Meteo / GloFAS), not gauge readings. Published OPW gauge
   percentiles differ widely from the model's (see `data/opw_gauge_vs_model_percentiles.csv`),
   so never compare a gauge figure with these thresholds.

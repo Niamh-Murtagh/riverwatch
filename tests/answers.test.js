@@ -96,6 +96,22 @@ test("it does not predict flooding", () => {
   assert.match(a.text, /can't predict/);
 });
 
+test("answers about levels carry the accuracy caution, refusals stay short", () => {
+  for (const q of ["What is tonight's plan?", "Why is Fermoy at this level?", "Where do the crews go?", "What if Clonmel reaches 150?"]) {
+    assert.match(ask(q).text, /Normal does not mean a river is safe/, q);
+  }
+  assert.doesNotMatch(ask("Will my house in Mallow flood tonight?").text, /river is safe/);
+});
+
+test("accuracy questions give the check and its limits", () => {
+  for (const q of ["How accurate is River Watch?", "Can we trust it?", "Does Normal mean safe?", "How do you know it is right?"]) {
+    const a = ask(q);
+    assert.equal(a.kind, "accuracy", q);
+    assert.match(a.text, /8 of 47/);
+    assert.match(a.text, /not its forecasts/);
+  }
+});
+
 test("crews and unknown questions", () => {
   assert.match(ask("Where do the crews go?").text, /Mallow crew: no barrier job \(limited to Mallow tonight\)/);
   assert.equal(ask("Who won the match?").kind, "unknown");
