@@ -11,6 +11,7 @@ Live site: https://niamh-murtagh.github.io/riverwatch/
 
 - Tonight's level for each town (Normal, Standby, Barriers), with the reasons
 - Where each of the three crews goes, and what to flag to the Area Manager
+- A live river gauge check beside the forecast: "the plan says Normal; however, right now the river is high"
 - "What if" questions that never change the sheet
 - Which town should be first in line for a flood-defence study, and what that count cannot tell
 - Refuses coastal and tidal flooding, road closures, insurance and individual homes
@@ -25,6 +26,7 @@ Claude only explains those results. If a source cannot be read, the town is show
 |---|---|
 | `index.html`, `style.css`, `app.js`, `config.js` | The website (GitHub Pages) |
 | `rules.js`, `warnings.js` | The Flood Plan rules |
+| `gauges.js` | The live gauge check: each town's gauges and their high marks |
 | `data.js` | Reads the Google Sheet, the river forecast and the saved history |
 | `answers.js` | Built-in answers when the AI chat is not connected |
 | `worker/` | Cloudflare Worker: holds the Claude API key, runs the chat, caps questions |
@@ -37,6 +39,40 @@ Edit the sheet, then press **Refresh** on the page. The columns the rules act on
 `flow_override_m3s` and `warning_override` (rehearsals), `barrier_sets`, `crew_only_in`,
 `staff_on_call`, `pumps`, `sandbags`, and the thresholds on the `Flow_thresholds` tab.
 Clear `crew_only_in` when a crew restriction ends.
+
+## The live gauge check
+
+Each time the page is read, the chat service fetches the latest height from the Office of Public
+Works (OPW) gauges and `gauges.js` compares it with that gauge's own marks:
+
+- **High:** at or above the height the gauge has equalled or exceeded only 5% of the time.
+- **Very high:** the same for 1% of the time.
+- **Not checked:** no reading, or one more than 3 hours old. It is never shown as low.
+
+The bubble at the top of the page reports the gauges, with every reading one click away. Tonight's
+plan and the chat's plan answers mention a river only when it is high (the chat also says when a
+gauge was not checked).
+
+| Town | Gauge (station) |
+|---|---|
+| Clonmel | Clonmel (16011) |
+| Fermoy | Fermoy Bridge (18107) |
+| Mallow | Mallow Railway Bridge (18055) |
+| Bandon | Bandon (20001), Curranure, downstream (20002) |
+| Enniscorthy | Scarawalsh, upstream (12001) |
+| Ennis | Ballycorey, upstream (27002) |
+| Athlone | Athlone (26027) |
+| Carrick-on-Shannon | Jamestown, downstream (26085) |
+
+- It **never changes a level**. The Flood Plan sets levels from forecast flow.
+- A high river is not proof of flooding, and "below its high mark" is not proof of safety. These
+  marks are not OPW flood warning levels.
+- The gauge list and marks are fixed in `gauges.js`, read on 27 November 2026 from
+  https://waterlevel.ie/hydro-data/thresholds/spercentiles.json. Changing the sheet's `station`
+  column does not change them.
+- The Bandon town gauge record only starts in 2025, so its marks are less reliable.
+- Readings pass through the Worker, which caches them for 15 minutes. If the Worker is down,
+  every gauge shows as not checked.
 
 ## Run and test locally
 
@@ -96,4 +132,4 @@ provided by the Office of Public Works), subject to the disclaimer on waterlevel
 - Warnings: Met Éireann, shown unaltered
 - Water levels: Contains Irish Public Sector Information licensed under a Creative Commons
   Attribution 4.0 International (CC BY 4.0) licence (source http://waterlevel.ie, provided by
-  the Office of Public Works). Information only.
+  the Office of Public Works). Information only: they never change a level.

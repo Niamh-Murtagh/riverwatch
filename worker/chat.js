@@ -2,6 +2,7 @@
 // The service reads the sheet and feeds itself and runs the same rules as the website.
 // Claude explains the results. It never works out a level, crew or count.
 import Rules from "../rules.js";
+import Gauges from "../gauges.js";
 
 const MAX_BODY = 20000;
 const MAX_QUESTION = 500;
@@ -23,7 +24,8 @@ Where answers come from:
 Honesty:
 - If a town is "not checked" or may be higher, say so. Never present missing information as safe.
 - If an answer relies on a rehearsal value, say "This uses a rehearsal value from the sheet."
-- Flows are modelled figures in m³/s. They are not gauge readings, so never compare them with gauge readings. Water levels play no part in the plan.
+- Flows are modelled figures in m³/s. They are not gauge readings, so never compare them with gauge readings.
+- DATA.gaugeCheck compares live OPW gauge heights with each gauge's own high marks (heights exceeded only 5% and 1% of the time). It never changes a level. Whenever you give tonight's plan or a town's level and that town's river is high or very high, say so straight after the forecast result, in this shape: "The forecast gives Bandon Normal. However, right now the river there is high: ..." with the gauge name, figure and time from DATA. For tonight's plan, name every town that is high. Leave gauges that are below their high mark out of plan and town answers; give them only when the question asks about gauges or river heights. If a gauge could not be checked, say so; never treat it as low. A high gauge is not proof of flooding, and "below its high mark" is not proof of safety.
 - You cannot say whether flooding will happen.
 - Never say or suggest that Normal means a river is safe. DATA.accuracy records how the river model compared with gauge records. If asked how accurate or reliable River Watch is, answer from it, including what the check did not cover. The page shows the short caution under every answer, so you need not repeat it otherwise.
 - Answer only what was asked. Do not add remarks about what could happen later or at other levels, and never reason about which crew could or could not cover a town: report only the crews and reasons given. Anything hypothetical needs a "what if" question and the tool.
@@ -139,10 +141,26 @@ function toWhatIf(changes) {
 // Server-side fallback re-runs a declined request on another model. Haiku has none.
 const hasFallback = (model) => /^claude-(opus-5|sonnet-5-5|fable-5)/.test(model);
 
-export async function askClaude({ client, model, question, history, input, now }) {
+// What Claude is shown of the gauge check.
+export function gaugesForClaude(check, plan) {
+  return {
+    highRightNow: check.high,
+    howeverLines: Gauges.howevers(check, plan.towns),
+    notChecked: check.unchecked,
+    towns: Object.values(check.towns).map((t) => ({
+      town: t.town,
+      riverNow: Gauges.label(t.status),
+      someGaugesNotChecked: t.partlyChecked,
+      gauges: t.gauges.map((g) => g.text),
+    })),
+  };
+}
+
+export async function askClaude({ client, model, question, history, input, readings, now }) {
   const plan = Rules.buildPlan({ ...input, now });
   const study = input.history ? Rules.studyRanking(input.history, input.thresholds) : null;
   const data = {
+    gaugeCheck: gaugesForClaude(Gauges.assess(readings, now), plan),
     dataReadAtIrishTime: now.toLocaleString("en-IE", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Dublin" }),
     riverForecastRead: Object.keys(input.forecasts).length > 0,
     warningFeedRead: Array.isArray(input.feed),
@@ -224,11 +242,36 @@ function cleanHistory(history) {
   return out.length % 2 === 0 ? out : out.slice(0, -1);
 }
 
-// "date time,level[,backup]" -> the last good reading.
+// "date time,value[,backup]" -> the last line that has a value (the newest can be blank).
 export function lastReading(csv) {
-  const line = String(csv || "").trim().split(/\r?\n/).pop() || "";
-  const [time, level] = line.split(",");
-  return /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(time) && /^-?\d+(\.\d+)?$/.test(level || "") ? { time, level } : null;
+  const lines = String(csv || "").trim().split(/\r?\n/);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const [time, value] = lines[i].split(",");
+    if (/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(time) && /^-?\d+(\.\d+)?$/.test(value || "")) return { time, value };
+  }
+  return null;
+}
+
+// For each station: water level on the gauge ("0001") and height above datum ("OD").
+async function readGauges(stations, deps) {
+  const readings = {};
+  const read = async (station, sensor) => {
+    try {
+      return lastReading(await deps.stationCsv(station, sensor));
+    } catch (error) {
+      console.warn(JSON.stringify({ event: "gauge-failed", station, sensor, message: error.message }));
+      return null;
+    }
+  };
+  await Promise.all(stations.map(async (s) => {
+    const [level, height] = await Promise.all([read(s, "0001"), read(s, "OD")]);
+    if (!level && !height) return;
+    readings[s] = {
+      ...(level ? { level: level.value, time: level.time } : {}),
+      ...(height ? { height: height.value, heightTime: height.time } : {}),
+    };
+  }));
+  return readings;
 }
 
 async function waterLevels(url, deps, headers) {
@@ -236,15 +279,7 @@ async function waterLevels(url, deps, headers) {
   const stations = [...new Set((url.searchParams.get("stations") || "").split(","))]
     .filter((s) => /^\d{5}$/.test(s) && Number(s) >= 1 && Number(s) <= 41000)
     .slice(0, 12);
-  const readings = {};
-  await Promise.all(stations.map(async (s) => {
-    try {
-      const reading = lastReading(await deps.stationCsv(s));
-      if (reading) readings[s] = reading;
-    } catch (error) {
-      console.warn(JSON.stringify({ event: "water-level-failed", station: s, message: error.message }));
-    }
-  }));
+  const readings = await readGauges(stations, deps);
   return json({ readings, source: "waterlevel.ie, Office of Public Works, CC BY 4.0" }, 200, headers);
 }
 
@@ -267,8 +302,10 @@ async function chat(request, env, deps, headers) {
   }
 
   let input;
+  let readings;
   try {
-    input = await deps.loadData();
+    // An unreadable gauge shows as "not checked"; only an unreadable sheet stops the answer.
+    [input, readings] = await Promise.all([deps.loadData(), readGauges(Gauges.STATIONS, deps)]);
   } catch (error) {
     console.error(JSON.stringify({ event: "data-failed", message: error.message }));
     return json({ error: "the sheet could not be read, so no answer is given" }, 502, headers);
@@ -282,6 +319,7 @@ async function chat(request, env, deps, headers) {
       question,
       history: cleanHistory(body.history),
       input,
+      readings,
       now: deps.now(),
     });
     // Token counts only: questions and answers are not logged.

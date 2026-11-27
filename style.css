@@ -68,15 +68,13 @@ ul { margin: 0 0 .6rem; padding-left: 1.2rem; }
 .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 18px; margin-top: 16px; align-items: start; }
 .plan, .chat, .panel { background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; min-width: 0; }
 .panel { margin-top: 18px; }
-.panel.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .section-head { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; align-items: baseline; }
 .deadline { color: var(--soft); }
 
-/* accuracy caution */
-.caution-box { background: #ffe8cc; border: 2px solid #c65f00; border-left-width: 8px; border-radius: 10px; color: #5a2a00; padding: .65rem .9rem; margin-bottom: .8rem; font-weight: 700; }
-.caution-box p { margin: 0; }
-.caution-box a { color: #5a2a00; }
-.msg .caution { margin-top: .5rem; padding: .35rem .6rem; border-radius: 8px; background: #ffe8cc; color: #5a2a00; font-size: .85rem; font-weight: 700; white-space: normal; }
+/* notes added under a chat answer */
+.msg .caution, .msg .river { margin-top: .5rem; padding: .35rem .6rem; border-radius: 8px; font-size: .85rem; font-weight: 700; white-space: normal; }
+.msg .caution { background: #ffe8cc; color: #5a2a00; }
+.msg .river { background: #dbe8ff; color: #0a2f73; }
 
 /* summary tiles */
 .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px; }
@@ -123,23 +121,24 @@ details .info { background: #f1f8fd; border-radius: 8px; padding: .5rem .75rem; 
 .record { margin-top: 1rem; display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; }
 
 /* chat */
-.chat { position: sticky; top: 12px; display: flex; flex-direction: column; max-height: calc(100vh - 24px); }
+/* The box has a set height and only the messages scroll, so nothing can spill out of it. */
+/* Short enough that the question box shows without scrolling when the page opens. */
+.chat { position: sticky; top: 12px; display: flex; flex-direction: column; height: clamp(340px, calc(100vh - 250px), 660px); }
 .chat-mode { font-size: .88rem; color: var(--soft); }
-.log { flex: 1; overflow-y: auto; min-height: 220px; display: flex; flex-direction: column; gap: .6rem; padding: .25rem; }
+.log { flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .6rem; padding: .25rem; }
+.log > * { flex-shrink: 0; }
 .msg { border-radius: 14px; padding: .6rem .85rem; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 94%; }
 .msg.user { background: var(--blue-dark); color: #fff; align-self: flex-end; }
 .msg.bot { background: #eef7fd; border: 1px solid var(--line); align-self: flex-start; }
 .msg .source { display: block; font-size: .76rem; font-weight: 700; color: var(--soft); margin-bottom: .25rem; white-space: normal; }
 .msg .tag { margin: .35rem .35rem 0 0; white-space: normal; }
-.chips { display: flex; flex-wrap: wrap; flex-shrink: 0; gap: .4rem; margin: .7rem 0; }
+.chips { display: flex; flex-wrap: wrap; flex-shrink: 0; gap: .4rem; margin: .6rem 0; }
 .chips button { font: inherit; font-size: .85rem; cursor: pointer; border: 2px solid var(--teal); background: #fff; color: #045f5b; border-radius: 99px; padding: .25rem .7rem; text-align: left; }
 .chips button:hover { background: #e2f7f6; }
-/* After the first question, the suggestions take one line so answers get the room. */
-.chips.compact { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
-.chips.compact button { white-space: nowrap; }
-#ask { display: flex; gap: .5rem; }
+#ask { display: flex; flex-shrink: 0; gap: .5rem; }
 #ask input { flex: 1; min-width: 0; font: inherit; border: 2px solid var(--line); border-radius: 99px; padding: .5rem 1rem; }
-.chat-note { font-size: .82rem; color: var(--soft); margin: .6rem 0 0; }
+#ask .button { flex-shrink: 0; }
+.chat-note { flex-shrink: 0; font-size: .82rem; color: var(--soft); margin: .6rem 0 0; }
 
 /* study and warnings */
 .table-scroll { overflow-x: auto; }
@@ -148,6 +147,58 @@ th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(-
 td.num, th.num { text-align: right; }
 tr.first { background: #fff0c2; font-weight: 700; }
 .headline { font-size: 1.25rem; font-weight: 800; }
+/* rain warnings: one bubble across the top of the page */
+.bubble { margin-top: 14px; border: 2px solid var(--line); background: var(--paper); border-radius: 28px; padding: .6rem 1.2rem; box-shadow: var(--shadow); }
+.bubble-head { margin: 0; font-weight: 800; font-size: 1.08rem; }
+.bubble small { color: var(--soft); }
+.bubble.clear { background: var(--normal-bg); border-color: #2a9d55; color: var(--normal); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .2rem 1rem; }
+.bubble.clear small, .bubble.clear a { color: var(--normal); }
+.bubble.yellow { background: #fffbd6; border-color: #d9b800; }
+.bubble.orange, .bubble.unknown { background: #ffe8cc; border-color: #e07700; }
+.bubble.red { background: var(--barriers-bg); border-color: var(--barriers); }
+.bubble.practice { background: var(--unknown-bg); border-color: var(--unknown); color: var(--unknown); }
+.bubble .warning { margin: .5rem 0; background: var(--paper); }
+.bubble .warning h3 { margin-top: 0; }
+.rehearsal-line { margin: .25rem 0; font-weight: 700; color: var(--unknown); }
+
+/* river gauges right now: blue, so it is not mistaken for a level or a rain warning */
+.bubble.river-high { background: #dbe8ff; border-color: #0b4fd1; color: #0a2f73; }
+.bubble.river-very-high { background: var(--barriers-bg); border-color: var(--barriers); color: #6e0c12; }
+.bubble.river-quiet { background: var(--paper); }
+.bubble.river-high small, .bubble.river-high a, .bubble.river-high summary { color: #0a2f73; }
+.bubble.river-very-high small, .bubble.river-very-high a, .bubble.river-very-high summary { color: #6e0c12; }
+#gauges ul { margin: .4rem 0 0; }
+#gauges li { margin-bottom: .2rem; }
+#gauges details { margin: .35rem 0; }
+.mark-note { margin: .2rem 0 0; font-size: .85rem; }
+.gap-line { margin: .35rem 0 0; font-weight: 700; color: var(--standby); }
+
+/* the same, on a town card whose river is high */
+.gauge-now { border-radius: 8px; padding: .35rem .65rem; margin: .35rem 0; font-size: .92rem; }
+.gauge-now p { margin: 0; }
+.gauge-now.high { background: #dbe8ff; color: #0a2f73; border-left: 5px solid #0b4fd1; }
+.gauge-now.very-high { background: var(--barriers-bg); color: #6e0c12; border-left: 5px solid var(--barriers); }
+.gauge-now.high a, .gauge-now.very-high a { color: inherit; }
+
+/* map */
+.map { height: 380px; border: 2px solid var(--line); border-radius: var(--radius); position: relative; z-index: 0; isolation: isolate; background: #dceefa; }
+.map-failed { padding: 1rem; }
+.map-label { font-weight: 700; font-size: .8rem; padding: 1px 6px; border-radius: 6px; }
+.map-label.Barriers { background: var(--barriers-bg); color: var(--barriers); border-color: var(--barriers); }
+.map-label.Standby { background: var(--standby-bg); color: var(--standby); border-color: #e0a100; }
+.map-label.Unknown { background: var(--unknown-bg); color: var(--unknown); border-color: var(--unknown); }
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; list-style: none; padding: 0; margin: .5rem 0 0; font-size: .85rem; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: .35rem; }
+.dot.Normal { background: #1f8a4c; }
+.dot.Standby { background: #e0a100; }
+.dot.Barriers { background: #c0262d; }
+.dot.Unknown { background: #5b46b0; }
+.dot.ring { background: transparent; border: 3px solid #0b4fd1; width: 14px; height: 14px; vertical-align: -1px; }
+
+/* compact notes */
+.panel.notes { font-size: .92rem; padding: 12px 18px; }
+.panel.notes p { margin-bottom: .25rem; }
+
 .warning { border-radius: var(--radius); padding: .7rem 1rem; margin-bottom: .6rem; border: 2px solid; }
 .warning.yellow { background: #fffbd6; border-color: #d9b800; }
 .warning.orange { background: #ffe8cc; border-color: #e07700; }
@@ -161,17 +212,26 @@ footer a { color: #a9dcff; }
 .ai-notice p { margin: 0; }
 .credits { font-size: .85rem; margin-top: 1rem; }
 
-.ask-jump { display: none; }
 @media (max-width: 900px) {
-  .ask-jump {
-    display: block; position: fixed; right: 14px; bottom: 14px; z-index: 5; text-decoration: none; font-weight: 800;
-    background: var(--blue-dark); color: #fff; border: 2px solid #fff; border-radius: 99px; padding: .6rem 1.1rem; box-shadow: 0 4px 14px rgba(0,0,0,.25);
-  }
-  footer { padding-bottom: 80px; }
   .layout { grid-template-columns: minmax(0, 1fr); }
-  .chat { position: static; max-height: none; }
-  .log { max-height: 460px; }
-  .panel.two { grid-template-columns: 1fr; }
+  /* On a phone the chat comes first, then tonight's plan. */
+  .chat { order: -1; position: static; height: 390px; }
+  .map { height: 340px; }
+}
+@media (max-width: 480px) {
+  .top { padding: 10px 0; }
+  .brand p { display: none; }
+  .logo { width: 44px; height: 44px; font-size: 1.6rem; }
+  .brand h1 { font-size: 1.4rem; }
+  .top-actions .button { font-size: .85rem; padding: .25rem .8rem; }
+  .status { margin-top: .5rem; font-size: .72rem; gap: .25rem; }
+  .bubble { border-radius: 18px; padding: .5rem .8rem; }
+  .bubble-head { font-size: .95rem; }
+  .chat-mode { display: none; }
+  .map-label { font-size: .7rem; }
+  /* On a small phone the headline stays and the readings fold away, so the chat is not pushed off screen. */
+  #gauges .bubble > ul, .mark-note { display: none; }
+  .chat { height: 350px; }
 }
 @media (max-width: 480px) {
   .tile { padding: .55rem .6rem; }

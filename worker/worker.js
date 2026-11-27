@@ -1,5 +1,5 @@
 // Cloudflare Worker for River Watch: holds the Claude API key, answers chat questions,
-// passes on OPW water levels (information only) and limits how many questions are asked.
+// passes on OPW gauge readings (they never change a level) and limits how many questions are asked.
 //   ANTHROPIC_API_KEY  secret, set with:  npx wrangler secret put ANTHROPIC_API_KEY
 //   MODEL, DAILY_LIMIT, PER_MINUTE_LIMIT, ALLOWED_ORIGINS  set in wrangler.toml
 import Anthropic from "@anthropic-ai/sdk";
@@ -55,8 +55,8 @@ function dependencies(env) {
       return "no complete answer was produced";
     },
     // Cached for 15 minutes: OPW asks for no more frequent collection.
-    stationCsv: async (station) => {
-      const response = await fetch(`https://waterlevel.ie/data/day/${station}_0001.csv`, {
+    stationCsv: async (station, sensor) => {
+      const response = await fetch(`https://waterlevel.ie/data/day/${station}_${sensor}.csv`, {
         cf: { cacheTtl: 900, cacheEverything: true },
       });
       return response.ok ? response.text() : "";

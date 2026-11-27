@@ -40,7 +40,7 @@ function deps(replies = [text("OK")], over = {}) {
     takeQuota: async () => ({ ok: true }),
     createClient: () => ({ beta: { messages: { create: async (request) => { calls.push(request); return replies.shift(); } } } }),
     describeError: () => "described",
-    stationCsv: async () => "date,value\n2026-11-26 21:00,0.90\n2026-11-26 21:15,0.94\n",
+    stationCsv: async () => "date,value\n2026-11-26 11:00,0.90\n2026-11-26 11:15,0.94\n",
     ...over,
   };
 }
@@ -148,14 +148,41 @@ test("only clean history is passed on, and Haiku gets no fallback setting", asyn
   assert.equal(d.calls[0].betas, undefined);
 });
 
-test("water levels: only allowed station numbers, last reading", async () => {
+test("water levels: only allowed station numbers, last reading of both sensors", async () => {
   const asked = [];
-  const d = deps([], { stationCsv: async (s) => { asked.push(s); return "2026-11-26 21:15,0.941\n"; } });
+  const csv = { "0001": "2026-11-26 11:15,0.941\n", OD: "2026-11-26 11:00,15.630\n2026-11-26 11:15,\n" };
+  const d = deps([], { stationCsv: async (s, sensor) => { asked.push(`${s} ${sensor}`); return csv[sensor]; } });
   const r = await call(request(null, { method: "GET", url: "https://w.test/levels?stations=16148,99999,abc,16148,18107" }), d);
-  assert.deepEqual(asked.sort(), ["16148", "18107"]);
-  assert.deepEqual(r.body.readings["16148"], { time: "2026-11-26 21:15", level: "0.941" });
+  assert.deepEqual(asked.sort(), ["16148 0001", "16148 OD", "18107 0001", "18107 OD"]);
+  // A blank newest line falls back to the last line with a value, and keeps its own time.
+  assert.deepEqual(r.body.readings["16148"], { level: "0.941", time: "2026-11-26 11:15", height: "15.630", heightTime: "2026-11-26 11:00" });
   const { lastReading } = await chatModule;
   assert.equal(lastReading("<html>"), null);
+});
+
+const gaugeData = async (stationCsv) => {
+  const d = deps([text("ok")], { stationCsv });
+  const r = await call(request({ question: "What is tonight's plan?" }), d);
+  assert.equal(r.status, 200);
+  const message = d.calls[0].messages.at(-1).content;
+  return JSON.parse(message.slice(message.indexOf("{"), message.lastIndexOf("\n\nQUESTION:"))).gaugeCheck;
+};
+
+test("Claude is told which rivers are high right now, beside the forecast", async () => {
+  // Only the Bandon gauge (20001) is above its high mark.
+  const check = await gaugeData(async (s) => `2026-11-26 11:15,${s === "20001" ? "10.739" : "1.000"}\n`);
+  assert.deepEqual(check.highRightNow, ["Bandon"]);
+  assert.match(check.howeverLines[0], /Bandon: the plan says Normal\. However, right now the river is HIGH/);
+  assert.deepEqual(check.notChecked, []);
+  const { SYSTEM } = await chatModule;
+  assert.match(SYSTEM, /never changes a level/);
+});
+
+test("unreadable gauges are reported as not checked and do not stop the answer", async () => {
+  const check = await gaugeData(async () => { throw new Error("OPW down"); });
+  assert.deepEqual(check.highRightNow, []);
+  assert.equal(check.notChecked.length, 8);
+  assert.ok(check.towns.every((t) => t.riverNow === "not checked"));
 });
 
 test("the Worker's copy of the history matches the saved file", async () => {

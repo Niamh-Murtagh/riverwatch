@@ -2,7 +2,9 @@
 // connected or fails. It answers a fixed set of questions and says so when it cannot.
 // Works in the browser (window.RiverwatchAnswers) and in Node (require).
 (function (root) {
-  const Rules = typeof module !== "undefined" && module.exports ? require("./rules.js") : root.RiverwatchRules;
+  const inNode = typeof module !== "undefined" && module.exports;
+  const Rules = inNode ? require("./rules.js") : root.RiverwatchRules;
+  const Gauges = inNode ? require("./gauges.js") : root.RiverwatchGauges;
   const OUT_OF_SCOPE =
     "River Watch can't answer that. Coastal and tidal flooding, road closures, insurance and anything about an individual home or property are outside the Flood Plan.\nPlease contact the council's area office. If anyone is in immediate danger, call 112 or 999.";
   const CANNOT =
@@ -38,14 +40,35 @@
     return names.length ? `\n\nThis uses rehearsal values from the sheet (${joinNames(names)}).` : "";
   };
 
-  function townAnswer(t) {
+  // The live gauges are mentioned only when a river is high, or when one could not be read.
+  // They never change a level.
+  function townGauge(name, level, gauges) {
+    const t = gauges && gauges.towns[name];
+    const worth = t ? t.gauges.filter((g) => g.status !== "below") : [];
+    if (!worth.length) return "";
+    const lines = bullet(worth.map((g) => g.text));
+    const lead = level === "Barriers" ? "Right now" : "HOWEVER, right now";
+    return Gauges.isHigh(t) ? `\n\n${lead} the river is ${Gauges.label(t.status)}:\n${lines}` : `\n\n${lines}`;
+  }
+
+  function planGauges(plan, gauges) {
+    if (!gauges) return "The live river gauges could not be checked.";
+    const parts = [];
+    if (gauges.high.length) parts.push(`HOWEVER, these are forecast flows. Right now at the gauges:\n${bullet(Gauges.howevers(gauges, plan.towns))}`);
+    if (gauges.unchecked.length) parts.push(`River gauges NOT checked: ${joinNames(gauges.unchecked)}.`);
+    const partly = Object.values(gauges.towns).filter((t) => t.partlyChecked).map((t) => t.town);
+    if (partly.length) parts.push(`Only partly checked, a gauge did not report: ${joinNames(partly)}.`);
+    return parts.join("\n\n");
+  }
+
+  function townAnswer(t, gauges) {
     const lines = [...t.reasons];
     if (t.crewReason) lines.push(t.crewReason);
     const flags = t.flags.length ? `\n\nPlease check:\n${bullet(t.flags)}` : "";
-    return `${t.name} is ${t.level ? `at ${t.level}` : "not checked"}${t.mayBeHigher ? " (may be higher)" : ""}.\n${bullet(lines)}\n\nWhat to do:\n${bullet(t.actions)}${flags}`;
+    return `${t.name} is ${t.level ? `at ${t.level}` : "not checked"}${t.mayBeHigher ? " (may be higher)" : ""}.\n${bullet(lines)}${townGauge(t.name, t.level, gauges)}\n\nWhat to do:\n${bullet(t.actions)}${flags}`;
   }
 
-  function planAnswer(plan) {
+  function planAnswer(plan, gauges) {
     const at = (level) => plan.towns.filter((t) => t.level === level);
     const barriers = at("Barriers").map((t) => `${t.name}: ${t.crew ? `${t.crew} crew` : "NO CREW, flag to Area Manager"}${t.mayBeHigher ? " (may be higher)" : ""}`);
     const names = (list) => (list.length ? joinNames(list.map((t) => t.name + (t.mayBeHigher ? " (may be higher)" : ""))) : "none");
@@ -54,6 +77,8 @@
     parts.push(`Standby: ${names(at("Standby"))}`);
     parts.push(`Normal: ${names(at("Normal"))}`);
     if (at(null).length) parts.push(`NOT CHECKED: ${names(at(null))}`);
+    const rivers = planGauges(plan, gauges);
+    if (rivers) parts.push(rivers);
     if (plan.flags.length) parts.push(`Note:\n${bullet(plan.flags)}`);
     parts.push(`This is a recommendation. The Duty Officer decides by ${plan.decideBy}.`);
     return parts.join("\n\n");
@@ -123,11 +148,11 @@
     return `WHAT-IF (hypothetical, the sheet is unchanged)\n${townAnswer(after)}\n\nWhat changes from tonight:\n${changes.length ? bullet(changes) : "- No level or crew changes."}${rehearsalNote(scenario.towns)}`;
   }
 
-  // context: { plan, study, runWhatIf(changes), compare(before, after) }
+  // context: { plan, study, gauges, runWhatIf(changes), compare(before, after) }
   function answer(question, context) {
     const q = String(question || "").trim();
     const named = townsIn(q);
-    const { plan, study } = context;
+    const { plan, study, gauges } = context;
     // Answers about levels always carry the accuracy caution.
     const about = ["plan", "town", "crews", "what-if", "limit", "warnings"];
     const reply = (kind, text) => ({ kind, text: about.includes(kind) ? `${text}\n\nCaution: ${Rules.ACCURACY.caution}` : text });
@@ -145,16 +170,16 @@
       return reply("study", studyAnswer(study));
     }
     if (/\bwill\b.*\bflood|going to flood|\bpredict/i.test(q)) {
-      const detail = named.map((n) => townAnswer(plan.towns.find((t) => t.name === n))).join("\n\n");
+      const detail = named.map((n) => townAnswer(plan.towns.find((t) => t.name === n), gauges)).join("\n\n");
       return reply("limit", `River Watch can't predict whether flooding will happen.${detail ? ` This is what the Flood Plan says for tonight.\n\n${detail}` : " It can show tonight's level for each town."}`);
     }
     if (/\bcrews?\b/i.test(q) && !/\bwhy\b/i.test(q)) return reply("crews", crewAnswer(plan));
     if (/warning/i.test(q) && !named.length) return reply("warnings", warningAnswer(plan));
     if (named.length) {
-      return reply("town", named.map((n) => townAnswer(plan.towns.find((t) => t.name === n))).join("\n\n") + rehearsalNote(plan.towns.filter((t) => named.includes(t.name))));
+      return reply("town", named.map((n) => townAnswer(plan.towns.find((t) => t.name === n), gauges)).join("\n\n") + rehearsalNote(plan.towns.filter((t) => named.includes(t.name))));
     }
     if (/tonight|\bplan\b|summary|\blevels?\b|standby|barriers|\bnormal\b|status|area manager/i.test(q)) {
-      return reply("plan", planAnswer(plan));
+      return reply("plan", planAnswer(plan, gauges));
     }
     return reply("unknown", CANNOT);
   }
