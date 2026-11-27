@@ -71,6 +71,25 @@ spend limit in the Claude Console. **The API key never goes in this repository.*
 - Warnings are matched by county. The study count says nothing about damage, duration or defences.
 - The chat is open to anyone with the link, limited to 100 questions a day.
 
+## Checking the accuracy figures
+
+[`data/opw_annual_peaks_vs_model.csv`](data/opw_annual_peaks_vs_model.csv) has one row per gauge
+per year (October to September), 2016/17 to 2024/25: the gauge's highest flow, the model's highest
+flow within two days of it, and the level that model figure gives against
+`data/flow_thresholds_summary.csv`. Two zero values for Jamestown are left out.
+
+- **All peaks:** 70 rows. Standby or higher 49, Barriers 21, Normal 21.
+- **Large peaks:** rows where `gauge_peak_m3s` is at or above the station's `opw_p99_m3s` in
+  `data/opw_gauge_vs_model_percentiles.csv` (six gauges publish it). 47 rows. Standby or higher
+  39, Barriers 19, Normal 8.
+
+Some gauges are upstream or downstream of their town (see the `gauge` column). The check uses the
+model's past estimates, not its forecasts, leaves out rain warnings and does not measure false alarms.
+
+Gauge figures: Contains Irish Public Sector Information licensed under a Creative Commons
+Attribution 4.0 International (CC BY 4.0) licence (source https://waterlevel.ie/hydro-data/,
+provided by the Office of Public Works), subject to the disclaimer on waterlevel.ie.
+
 ## Data and attribution
 
 - River flow: [Open-Meteo](https://open-meteo.com/) flood API, CC BY 4.0
